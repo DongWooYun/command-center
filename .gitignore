@@ -1,1 +1,25 @@
+# 비밀 정보 (절대 커밋 금지)
 .env
+.env.*
+!.env.example
+
+# 파이썬
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 에디터·OS
+.vscode/
+.DS_Store
+
+# 데이터·로그 (업무 데이터가 섞일 수 있으므로 기본 제외)
+data/
+logs/
+*.xlsx
+*.xls
+*.csv
+*.pdf
+
+# 가상(연습용) 샘플은 samples/ 폴더에 두면 포함됨
+!samples/**
