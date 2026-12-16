@@ -41,10 +41,8 @@
 6. `scripts/add_work_log_props.py` — Notion `작업 로그` DB 스키마 설정 스크립트 (일회성 테스트 스크립트 `add_test_work_log.py`는 `보관함/scripts/`로 이동됨)
 
 ## 4. 다음 할 일 (1순위부터 순서대로)
-1. **Git 반영 확인:** `bot/bot.py`, `docs/roadmap.md`, `docs/session-handoff.md` 커밋·푸시 후 `main` 동기화 확인.
-2. **M3 마무리 (START/END 기록 자동화) 설계:** 오류 자동 기록은 완료. 단계 시작·종료 시 `log_start`/`log_end`를 손쉽게 호출하는 방식(예: `scripts/`의 간단한 실행 도구)을 설계부터 설명 후 진행.
+1. **Git 반영 확인:** `bot/__pycache__` 추적 해제(`9b3c584`) 및 `CLAUDE.md`, `docs/roadmap.md`, `docs/session-handoff.md` 변경 사항을 커밋·푸시하여 `main` 동기화.
+2. **M3 마무리 (START/END 및 외부 AI 세션 전환·복귀 기록 자동화):** 오류 자동 기록은 완료. 일상 업무(A)에서 외부 AI(Claude·Gemini 웹/앱 등) 심화 업무(B)로 넘어가거나 복귀할 때 공백 없이 Notion `작업 로그`에 `START`/`END`를 남기는 방식(예: `scripts/step_log.py` 및 기록 규격) 확정 및 구현.
 3. **M2 마무리:** Gemini 503이 해소된 뒤 `!질문`에 정상 답변이 오는지 확인하고 마일스톤 갱신.
 4. **Step 1.5 잔여 항목 점검:** 회사 PC 폴더 삭제, 봇 토큰 Reset·Gemini 키 재발급, 개인 장비 `!ping` 재확인 여부 확인.
 5. **나머지 Notion DB 및 봇/워크플로우 연결:** `notion/db-schema.md` 기준으로 필요한 후속 DB 연동 및 자동 로그 기록 파이프라인 확장.
-
-위 맥락과 규칙을 숙지한 상태에서, 먼저 `docs/roadmap.md`와 이 인계서의 상태를 점검하고 다음 단계를 한 가지씩 진행해 줘.
