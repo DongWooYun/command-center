@@ -20,7 +20,8 @@
 ### Step 2. AI 연결 및 Notion 연동
 - [x] 2-A. 봇에 AI 1개(Gemini 우선) 연결: `!질문`, 오류는 `#오류-로그`로 - 완료 (Gemini `503 UNAVAILABLE` 예외가 `#오류-로그`로 전송되는 것 확인)
 - [x] 2-B. Notion 새 워크스페이스 연결: 통합 생성, 필요한 페이지만 공유, 작업 로그 DB 1개 연동, 공용 기록 모듈 `scripts/work_log.py`(`log_start`/`log_end`/`log_error`) - 완료
-- [ ] 2-B 후속: 봇 예외 처리에 `log_error` 연결 검토, `scripts/add_test_work_log.py`를 `보관함`으로 이동
+- [x] 2-B 후속(1): 일회성 `scripts/add_test_work_log.py`를 `보관함/scripts/`로 이동 (삭제 대신 보관)
+- [ ] 2-B 후속(2): 봇 예외 처리에 `log_error` 연결 검토
 - [ ] 2-C. 워크스페이스 구성 (`notion/db-schema.md` 참고)
 - [ ] 2-D. AI별 역할 확정, 프롬프트 작성 (`prompts/`)
 
