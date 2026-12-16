@@ -10,7 +10,7 @@
 
 ## 2. 현재 완료된 지점 (2026-12-16 KST 기준)
 - **Step 1 완료:** Discord `!ping` 응답 확인.
-- **Step 1.5 (GitHub 업로드·동기화) 완료:** 개인 장비 로컬 환경(`C:\Users\WASSET\Desktop\command-center`)과 GitHub `main` 동기화 완료. 세부 체크리스트(회사 PC 폴더 삭제, 토큰 Reset·키 재발급 등)의 완료 여부는 `docs/roadmap.md` 기준으로 확인할 것.
+- **Step 1.5 (GitHub 업로드·동기화) 완료:** 개인 장비 로컬 환경(`C:\Users\WASSET\Desktop\command-center`)과 GitHub `main` 동기화 완료. 현재 작업 환경은 현실적 여건상 당분간 개인 PC급으로 간주하고 설계·개발을 진행하며, 세부 체크리스트는 `docs/roadmap.md`를 기준으로 확인.
 - **Step 2-A 완료:**
   - `bot/adapters/gemini_adapter.py`, `bot/llm_router.py`, `bot/bot.py`, `requirements.txt` 구현 및 `main` 반영 완료.
   - Discord `#명령`에서 `!질문` 실행 시 Gemini API `503 UNAVAILABLE` 예외가 포착되어 `#오류-로그` 채널로 정상 전송됨을 확인(외부 서버 일시 과부하, 예외 알림 흐름 정상 동작). Gemini의 정상 답변 확인은 아직 남음(M2).
@@ -41,8 +41,8 @@
 6. `scripts/add_work_log_props.py` — Notion `작업 로그` DB 스키마 설정 스크립트 (일회성 테스트 스크립트 `add_test_work_log.py`는 `보관함/scripts/`로 이동됨)
 
 ## 4. 다음 할 일 (1순위부터 순서대로)
-1. **Git 반영 확인:** `bot/__pycache__` 추적 해제(`9b3c584`) 및 `CLAUDE.md`, `docs/roadmap.md`, `docs/session-handoff.md` 변경 사항을 커밋·푸시하여 `main` 동기화.
-2. **M3 마무리 (START/END 및 외부 AI 세션 전환·복귀 기록 자동화):** 오류 자동 기록은 완료. 일상 업무(A)에서 외부 AI(Claude·Gemini 웹/앱 등) 심화 업무(B)로 넘어가거나 복귀할 때 공백 없이 Notion `작업 로그`에 `START`/`END`를 남기는 방식(예: `scripts/step_log.py` 및 기록 규격) 확정 및 구현.
+1. **Git 반영 확인:** `bot/__pycache__` 추적 해제(`9b3c584`) 및 `CLAUDE.md`, `docs/roadmap.md`, `docs/session-handoff.md`, `docs/security.md`, `docs/decisions.md` 변경 사항을 커밋·푸시하여 `main` 동기화.
+2. **M3 마무리 (START/END 및 외부 AI 세션 전환·복귀 기록 자동화):** 오류 자동 기록은 완료. 일상 업무(A)에서 외부 AI(Claude·Gemini 웹/앱 등) 심화 업무(B)로 넘어가거나 복귀할 때 공백 없이 Notion `작업 로그`에 `START`/`END`를 남기는 방식(`scripts/step_log.py` 등), 파일 중심 흐름 추적 + 별도 입력 원시데이터 정제 아카이브(AI 초안 → 사람 확인·확정 반자동 구조) 확정 및 구현.
 3. **M2 마무리:** Gemini 503이 해소된 뒤 `!질문`에 정상 답변이 오는지 확인하고 마일스톤 갱신.
-4. **Step 1.5 잔여 항목 점검:** 회사 PC 폴더 삭제, 봇 토큰 Reset·Gemini 키 재발급, 개인 장비 `!ping` 재확인 여부 확인.
+4. **Step 1.5 잔여 항목 점검:** 봇 토큰 Reset·Gemini 키 재발급, 개인 장비 `!ping` 재확인 여부 확인(현재 작업 환경은 당분간 개인 PC급으로 간주).
 5. **나머지 Notion DB 및 봇/워크플로우 연결:** `notion/db-schema.md` 기준으로 필요한 후속 DB 연동 및 자동 로그 기록 파이프라인 확장.
