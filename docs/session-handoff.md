@@ -1,57 +1,33 @@
-# 세션 인계 (새 대화 시작 시 붙여넣기용)
+# 사령탑1 (command-center) 세션 인계서 (2026-12-16)
 
-> 갱신: 2026-12-15
+## 1. 작업 규칙 및 보안 수칙 (필수 준수)
+- **비밀 정보 금지:** `.env`, `DISCORD_TOKEN`, `GEMINI_API_KEY`, `NOTION_TOKEN`, `NOTION_WORK_LOG_DB_ID` 실제 값을 요청·출력·커밋·문서에 절대 남기지 말 것.
+- **아키텍처 원칙 (`CLAUDE.md`, `docs/architecture.md`):**
+  - 봇 코드는 `bot/` 아래에 유지하고, 모델별 어댑터(`bot/adapters/`)를 분리하며, 봇 본체는 `ask_model(name, system, prompt)`(`bot/llm_router.py`) 단일 진입점만 호출할 것.
+  - 비동기/스레드 처리 + 타임아웃 + 예외 발생 시 `#오류-로그` 전송 원칙을 지킬 것.
+- **정리·변경 원칙:** 파일 및 Notion 항목은 삭제 대신 `보관함` 이동을 원칙으로 하며, 변경 전 설명 후 작은 단위로 하나씩 진행할 것.
+- **문서 갱신 원칙:** 단계 완료 시 기준 문서인 `docs/roadmap.md`와 `docs/session-handoff.md`를 먼저 갱신한 뒤 사본(`docs/wbs-shared.md` 등)을 맞출 것.
 
-```
-프로젝트: 사령탑1 (command-center)
-상태: Step 1(M1), Step 1.5 완료. Step 2-A 구현 완료 (!질문 + Gemini 어댑터 + #오류-로그 구조),
-      Discord에서 !질문 정상 응답 확인.
-구성: Discord(명령·알림) + Notion(DB, 새 워크스페이스) + 여러 AI
-AI 역할 구상: Claude 무료=설계·관제·프롬프팅(수동), GPT 유료=코딩·복잡한 설계,
- Gemini 부분 유료=업무 정리(Notion 정리, DB 구조화 등), DeepSeek 등=정보 추출·자료 정리
-환경 방침: 회사 PC 사용 중단 -> 개인 노트북/Codespaces에서 개발, 운영은 클라우드 서버(예정)
-저장: GitHub 비공개 저장소 (이 레포)
-다음 작업: Step 2-A 마무리 점검(#오류-로그 실제 오류 전송 테스트, roadmap 체크 갱신) 후 Step 2-B (Notion 연동)
-기록 규칙: Step 작업은 시작 전(START)·종료 후(END)에 아래 '작업 기록 로그'에 추가 기록 (CLAUDE.md 참고)
-주의: 토큰/API 키는 .env 또는 secrets로만 관리, 채팅 노출 금지
-```
+## 2. 현재 완료된 지점 (2026-12-16 KST 기준)
+- **Step 1 & Step 1.5 완료:** Discord `!ping` 응답 및 개인 장비 로컬 환경(`C:\Users\WASSET\Desktop\command-center`)과 GitHub `main` 동기화 완료.
+- **Step 2-A 완료:**
+  - `bot/adapters/gemini_adapter.py`, `bot/llm_router.py`, `bot/bot.py`, `requirements.txt` 구현 및 `main` 반영 완료.
+  - Discord `#명령`에서 `!질문` 실행 시 Gemini API `503 UNAVAILABLE` 예외가 포착되어 `#오류-로그` 채널로 정상 전송됨을 확인(외부 서버 일시 과부하, 예외 알림 흐름 정상 동작).
+- **Step 2-B 1차 완료 (Notion 통합 및 `작업 로그` DB 연동 확인):**
+  - Notion 개발자 연결 `command-center` 통합 생성 및 `.env`에 `NOTION_TOKEN`, `NOTION_WORK_LOG_DB_ID` 등록 완료(`.gitignore`로 `.env` 제외 확인).
+  - `scripts/add_work_log_props.py` 실행으로 Notion `작업 로그` DB에 `시각`, `구분`, `단계`, `완료 지점`, `참조 파일`, `다음 할 일` 속성 추가 완료.
+  - `scripts/add_test_work_log.py` 실행으로 `작업 로그` DB에 테스트 로그 1건(`Step 2-B 작업 로그 DB 연결 테스트`) 정상 생성 및 표 반영 확인.
 
-## 갱신 방법
-세션을 마칠 때 위 블록의 "상태"와 "다음 작업"을 최신으로 고친다 (`.claude/skills/session-handoff` 참고).
+## 3. 새 AI가 먼저 확인해야 할 핵심 파일
+1. `CLAUDE.md` — 협업 및 코드·문서 작성 규칙
+2. `docs/roadmap.md` & `docs/session-handoff.md` — 전체 로드맵 체크 상태 및 인계 기준 문서
+3. `docs/architecture.md` & `docs/security.md` — 어댑터/라우터 구조 및 보안·데이터 민감도 등급 규칙
+4. `bot/bot.py`, `bot/llm_router.py`, `bot/adapters/gemini_adapter.py` — 현재 Discord 봇 및 Gemini 연동 구현체
+5. `scripts/add_work_log_props.py`, `scripts/add_test_work_log.py` — Notion `작업 로그` DB 스키마 설정 및 페이지 생성 스크립트
 
-## 작업 기록 로그 (추가 전용, 기존 기록 수정 금지)
+## 4. 다음 할 일 (1순위부터 순서대로)
+1. **기준 문서 최신화:** `docs/roadmap.md`에 Step 2-A 완료 및 Step 2-B(`작업 로그` DB 연동) 진행 상태를 체크하고, `docs/session-handoff.md`를 최신 상태로 갱신.
+2. **작업 로그 공용 기록 모듈화:** 일회성 테스트 스크립트(`add_test_work_log.py`)를 바탕으로, `START` / `END` / `오류` 구분과 `시각·단계·완료 지점·참조 파일·다음 할 일`을 인자로 받아 기록하는 공용 함수(`scripts/work_log.py` 등)로 정리.
+3. **나머지 Notion DB 및 봇/워크플로우 연결:** `notion/db-schema.md` 기준으로 필요한 후속 DB 연동 및 자동 로그 기록 파이프라인 확장.
 
-### 템플릿: START
-```
-### [날짜 시각] START - Step X-X 작업명
-- 작성 AI:
-- 목표(1줄):
-- 변경 예정 파일:
-- 건드리지 않을 것:
-- 확인 방법(완료 기준):
-- 되돌리는 방법:
-```
-
-### 템플릿: END
-```
-### [날짜 시각] END - Step X-X 작업명
-- 작성 AI:
-- 실제 변경 파일:
-- 결과: 성공 / 부분 성공 / 실패
-- 검증 내용(어떻게 확인했는지):
-- 남은 문제·주의사항:
-- 다음 AI가 이어서 할 일(1순위):
-- roadmap.md 갱신 필요 여부:
-```
-
----
-(여기부터 실제 기록을 아래에 추가)
-
-### [2026-12-15] END - 기록 규칙 도입 (문서 작업)
-- 작성 AI: Claude
-- 실제 변경 파일: CLAUDE.md(기록 규칙 섹션 추가), docs/session-handoff.md(상태 최신화, 로그 섹션 추가)
-- 결과: 부분 성공 (문서 초안 작성 완료, 저장소 커밋은 사용자 확인 후)
-- 검증 내용: 내용 검토만 함 (코드 변경 없음)
-- 남은 문제·주의사항: prompts/agents/*.md 상단에 기록 규칙 안내 한 줄 추가 필요, roadmap.md 완료 기준에 START/END 기록 항목 추가 필요
-- 다음 AI가 이어서 할 일(1순위): Step 2-A 마무리 점검 (#오류-로그 채널 실제 오류 전송 테스트)
-- roadmap.md 갱신 필요 여부: 예 (기록 규칙 항목)
+위 맥락과 규칙을 숙지한 상태에서, 먼저 `docs/roadmap.md`와 `docs/session-handoff.md` 업데이트 내용부터 점검하고 다음 단계를 한 가지씩 진행해 줘.
