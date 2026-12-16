@@ -25,19 +25,24 @@
   - `requirements.txt`에 `requests`를 명시(기존에는 `google-genai`의 하위 의존성으로만 설치되어 있었음).
   - Notion `작업 로그` DB의 기본 `날짜` 열은 코드에서 쓰지 않으므로 삭제 대신 숨김 처리.
   - 일회성 `scripts/add_test_work_log.py`는 `work_log.py`로 대체되어 삭제하지 않고 `보관함/scripts/`로 이동(`git mv`).
+- **Step 2-B 3차 완료 (봇 오류 → Notion 자동 기록):**
+  - `bot/bot.py`의 `send_error_log()`가 콘솔·`#오류-로그`에 더해 Notion `작업 로그`에도 `log_error`로 기록. 동기 함수라 `asyncio.to_thread` + `create_task`로 백그라운드 실행(타임아웃 20초)하여 Discord 응답을 지연시키지 않음.
+  - 기록 모듈 import 실패나 기록 실패 시에도 봇은 정상 동작(경고만 출력). Notion에 남기는 문자열에서 `DISCORD_TOKEN`, `GEMINI_API_KEY` 값을 `***`로 마스킹. `단계`는 `기타`, 이름은 `<명령> 오류` 형식, 참조 파일은 `bot/bot.py`.
+  - 검증: 잘못된 `GEMINI_API_KEY`로 `!질문`을 실행해 `400 INVALID_ARGUMENT` 오류가 `#오류-로그`와 Notion `작업 로그` 양쪽에 기록되는 것 확인(`어댑터 분리`, `ask_model` 단일 진입점은 변경 없음).
+- **봇 실행·오류 경로 테스트:** 저장소 루트에서 `python -m bot.bot`으로 실행. 오류 경로 테스트는 같은 PowerShell 창에서 `$env:GEMINI_API_KEY = "invalid-test-key"`를 지정한 뒤 실행(`.env` 수정 불필요, 창을 닫으면 해제). 기록 직후 바로 종료하면 백그라운드 기록이 끊길 수 있으니 10초 정도 기다린 뒤 종료.
 - **주의 (환경):** Windows PowerShell 5.1에서 `type` 등으로 한글 UTF-8 파일을 열면 글자가 깨져 보일 수 있음(표시 문제). 파일은 UTF-8로 저장하고, 확인은 `Get-Content <파일> -Encoding UTF8` 사용.
 
 ## 3. 새 AI가 먼저 확인해야 할 핵심 파일
 1. `CLAUDE.md` — 협업 및 코드·문서 작성 규칙
 2. `docs/roadmap.md` & `docs/session-handoff.md` — 전체 로드맵 체크 상태 및 인계 기준 문서
 3. `docs/architecture.md` & `docs/security.md` — 어댑터/라우터 구조 및 보안·데이터 민감도 등급 규칙
-4. `bot/bot.py`, `bot/llm_router.py`, `bot/adapters/gemini_adapter.py` — 현재 Discord 봇 및 Gemini 연동 구현체
+4. `bot/bot.py`, `bot/llm_router.py`, `bot/adapters/gemini_adapter.py` — 현재 Discord 봇 및 Gemini 연동 구현체 (`bot/bot.py`의 `send_error_log`는 Notion 작업 로그에도 기록)
 5. `scripts/work_log.py` — 작업 로그 공용 기록 모듈(`log_start` / `log_end` / `log_error`)
 6. `scripts/add_work_log_props.py` — Notion `작업 로그` DB 스키마 설정 스크립트 (일회성 테스트 스크립트 `add_test_work_log.py`는 `보관함/scripts/`로 이동됨)
 
 ## 4. 다음 할 일 (1순위부터 순서대로)
-1. **Git 반영 확인:** `보관함/scripts/add_test_work_log.py`(이동), `docs/roadmap.md`, `docs/session-handoff.md` 커밋·푸시 후 `main` 동기화 확인.
-2. **봇 예외 처리에 `log_error` 연결 검토:** `bot/` 변경은 별도 단계로 분리하고, 어댑터 분리·`ask_model` 단일 진입점 원칙을 유지한 채 설계부터 설명 후 진행.
+1. **Git 반영 확인:** `bot/bot.py`, `docs/roadmap.md`, `docs/session-handoff.md` 커밋·푸시 후 `main` 동기화 확인.
+2. **M3 마무리 (START/END 기록 자동화) 설계:** 오류 자동 기록은 완료. 단계 시작·종료 시 `log_start`/`log_end`를 손쉽게 호출하는 방식(예: `scripts/`의 간단한 실행 도구)을 설계부터 설명 후 진행.
 3. **M2 마무리:** Gemini 503이 해소된 뒤 `!질문`에 정상 답변이 오는지 확인하고 마일스톤 갱신.
 4. **Step 1.5 잔여 항목 점검:** 회사 PC 폴더 삭제, 봇 토큰 Reset·Gemini 키 재발급, 개인 장비 `!ping` 재확인 여부 확인.
 5. **나머지 Notion DB 및 봇/워크플로우 연결:** `notion/db-schema.md` 기준으로 필요한 후속 DB 연동 및 자동 로그 기록 파이프라인 확장.

@@ -1,5 +1,6 @@
 """사령탑1 - Step 2-A: !질문 명령 및 #오류-로그 전송."""
 
+import asyncio
 import os
 import traceback
 
@@ -8,6 +9,12 @@ from discord.ext import commands
 from dotenv import load_dotenv
 
 from bot.llm_router import ModelAdapterError, ask_model
+
+try:
+    from scripts.work_log import log_error as notion_log_error
+except Exception as import_exc:  # 기록 모듈 문제로 봇이 죽지 않게 한다
+    notion_log_error = None
+    print(f"[경고] Notion 작업 로그 모듈을 불러오지 못했습니다: {import_exc}")
 
 load_dotenv()
 
@@ -25,6 +32,36 @@ intents = discord.Intents.default()
 intents.message_content = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
+_background_tasks: set[asyncio.Task] = set()
+
+
+def _mask_secrets(text: str) -> str:
+    """Notion에 남길 문자열에서 비밀 값을 가린다."""
+    for env_name in ("DISCORD_TOKEN", "GEMINI_API_KEY"):
+        value = os.getenv(env_name)
+        if value:
+            text = text.replace(value, "***")
+    return text
+
+
+async def _record_notion_error(command_label: str, error_detail: str) -> None:
+    """Notion 작업 로그에 오류를 기록한다. 실패해도 봇 동작에 영향을 주지 않는다."""
+    if notion_log_error is None:
+        return
+    try:
+        await asyncio.wait_for(
+            asyncio.to_thread(
+                notion_log_error,
+                "기타",
+                _mask_secrets(error_detail),
+                ref_files="bot/bot.py",
+                title=f"{command_label} 오류",
+            ),
+            timeout=20,
+        )
+    except Exception as exc:
+        print(f"[work_log] Notion 오류 기록 실패: {_mask_secrets(str(exc))}")
+
 
 async def send_error_log(
     guild: discord.Guild | None,
@@ -32,10 +69,15 @@ async def send_error_log(
     error_detail: str,
     tb_text: str = "",
 ) -> None:
-    """오류 내용을 콘솔과 #오류-로그 채널에 기록한다."""
+    """오류 내용을 콘솔, Notion 작업 로그, #오류-로그 채널에 기록한다."""
     print(f"[ERROR] {command_label}: {error_detail}")
     if tb_text:
         print(tb_text)
+
+    # Notion 기록은 백그라운드로 실행해 Discord 응답을 지연시키지 않는다.
+    task = asyncio.create_task(_record_notion_error(command_label, error_detail))
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
 
     if guild is None:
         return

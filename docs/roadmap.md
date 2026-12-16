@@ -21,7 +21,7 @@
 - [x] 2-A. 봇에 AI 1개(Gemini 우선) 연결: `!질문`, 오류는 `#오류-로그`로 - 완료 (Gemini `503 UNAVAILABLE` 예외가 `#오류-로그`로 전송되는 것 확인)
 - [x] 2-B. Notion 새 워크스페이스 연결: 통합 생성, 필요한 페이지만 공유, 작업 로그 DB 1개 연동, 공용 기록 모듈 `scripts/work_log.py`(`log_start`/`log_end`/`log_error`) - 완료
 - [x] 2-B 후속(1): 일회성 `scripts/add_test_work_log.py`를 `보관함/scripts/`로 이동 (삭제 대신 보관)
-- [ ] 2-B 후속(2): 봇 예외 처리에 `log_error` 연결 검토
+- [x] 2-B 후속(2): 봇 예외 처리에 `log_error` 연결 (`bot/bot.py`의 `send_error_log` → Notion `작업 로그`, 백그라운드 실행) - 잘못된 키로 오류를 유발해 Discord·Notion 동시 기록 확인
 - [ ] 2-C. 워크스페이스 구성 (`notion/db-schema.md` 참고)
 - [ ] 2-D. AI별 역할 확정, 프롬프트 작성 (`prompts/`)
 
@@ -47,7 +47,7 @@
 |---|---|---|
 | M1 | `!ping` 응답 | 완료 |
 | M2 | AI 1개로 `!질문` 답변 | 대기 (Gemini 정상 응답 확인 필요, 503 해소 후) |
-| M3 | Notion 작업 로그 자동 기록 | 진행 중 (기록 모듈 완료, 봇·스크립트 연결 남음) |
+| M3 | Notion 작업 로그 자동 기록 | 진행 중 (오류 자동 기록 완료, START/END 기록 자동화 남음) |
 | M4 | 채널별 모델·프롬프트 분기 | 대기 |
 | M5 | 1호 업무 에이전트 실제 업무 1건 처리 | 대기 |
 | M6 | 기존 Notion 정리 완료 | 대기 |
