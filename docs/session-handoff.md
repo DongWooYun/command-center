@@ -13,7 +13,11 @@
 - **Step 1.5 (GitHub 업로드·동기화) 완료:** 개인 장비 로컬 환경(`C:\Users\WASSET\Desktop\command-center`)과 GitHub `main` 동기화 완료. 현재 작업 환경은 현실적 여건상 당분간 개인 PC급으로 간주하고 설계·개발을 진행하며, 세부 체크리스트는 `docs/roadmap.md`를 기준으로 확인.
 - **Step 2-A 완료:**
   - `bot/adapters/gemini_adapter.py`, `bot/llm_router.py`, `bot/bot.py`, `requirements.txt` 구현 및 `main` 반영 완료.
-  - Discord `#명령`에서 `!질문` 실행 시 Gemini API `503 UNAVAILABLE` 예외가 포착되어 `#오류-로그` 채널로 정상 전송됨을 확인(외부 서버 일시 과부하, 예외 알림 흐름 정상 동작). Gemini의 정상 답변 확인은 아직 남음(M2).
+  - Discord `#명령`에서 `!질문` 실행 시 Gemini API `503 UNAVAILABLE` 예외가 포착되어 `#오류-로그` 채널로 정상 전송됨을 확인(외부 서버 일시 과부하, 예외 알림 흐름 정상 동작).
+- **Step 2-A 후속 완료 (M2, 2026-12-28):**
+  - `gemini-3.8-flash`에서 `503`이 다시 발생해 `bot/adapters/gemini_adapter.py`에 재시도·예비 모델 전환을 추가. 일시 장애(500/502/503/504)는 2초 뒤 1회 재시도 후 `gemini-3.5-flash-lite`로 전환, 한도 초과(429)와 시간 초과(호출당 30초)는 바로 예비 모델로 전환, 잘못된 키 등 그 외 오류는 바로 `#오류-로그`로 전송.
+  - 재시도나 예비 모델로 답한 경우 콘솔에 `[gemini] 실패 N회 후 ... 모델로 응답했습니다.` 출력. `ask_model` 단일 진입점은 변경 없음.
+  - Discord `#명령`에서 `!질문` 정상 답변 확인.
 - **Step 2-B 1차 완료 (Notion 통합 및 `작업 로그` DB 연동 확인):**
   - Notion 개발자 연결 `command-center` 통합 생성 및 `.env`에 `NOTION_TOKEN`, `NOTION_WORK_LOG_DB_ID` 등록 완료(`.gitignore`로 `.env` 제외 확인).
   - `scripts/add_work_log_props.py` 실행으로 Notion `작업 로그` DB에 `시각`, `구분`, `단계`, `완료 지점`, `참조 파일`, `다음 할 일` 속성 추가 완료.
@@ -46,8 +50,7 @@
 7. `scripts/add_work_log_props.py` — Notion `작업 로그` DB 스키마 설정 스크립트 (일회성 테스트 스크립트 `add_test_work_log.py`는 `보관함/scripts/`로 이동됨)
 
 ## 4. 다음 할 일 (1순위부터 순서대로)
-1. **Git 반영 확인:** `scripts/step_log.py`, `docs/roadmap.md`, `docs/session-handoff.md` 추가·수정분과 `bot/adapters/__pycache__` 추적 해제를 커밋·푸시하여 `main` 동기화.
-2. **M2 마무리:** `!질문`에 Gemini 정상 답변이 오는지 확인하고 마일스톤 갱신.
-3. **M3 마무리 (외부 AI 세션 전환·복귀 기록 및 정제 아카이브):** 일상 업무(A)에서 외부 AI(Claude·Gemini 웹/앱 등) 심화 업무(B)로 넘어가거나 복귀할 때 `scripts/step_log.py`로 `START`/`END`를 남기는 방식, 파일 중심 흐름 추적 + 별도 입력 원시데이터 정제 아카이브(AI 초안 → 사람 확인·확정 반자동 구조) 설계부터 설명 후 구현.
-4. **Step 1.5 잔여 항목 점검:** 봇 토큰 Reset·Gemini 키 재발급, 개인 장비 `!ping` 재확인 여부 확인(현재 작업 환경은 당분간 개인 PC급으로 간주).
-5. **나머지 Notion DB 및 봇/워크플로우 연결:** `notion/db-schema.md` 기준으로 필요한 후속 DB 연동 및 자동 로그 기록 파이프라인 확장.
+1. **Git 반영 확인:** `bot/adapters/gemini_adapter.py`, `docs/roadmap.md`, `docs/session-handoff.md` 커밋·푸시 후 `main` 동기화 확인.
+2. **M3 마무리 (외부 AI 세션 전환·복귀 기록 및 정제 아카이브):** 일상 업무(A)에서 외부 AI(Claude·Gemini 웹/앱 등) 심화 업무(B)로 넘어가거나 복귀할 때 `scripts/step_log.py`로 `START`/`END`를 남기는 방식, 파일 중심 흐름 추적 + 별도 입력 원시데이터 정제 아카이브(AI 초안 → 사람 확인·확정 반자동 구조) 설계부터 설명 후 구현.
+3. **Step 1.5 잔여 항목 점검:** 봇 토큰 Reset·Gemini 키 재발급, 개인 장비 `!ping` 재확인 여부 확인(현재 작업 환경은 당분간 개인 PC급으로 간주).
+4. **나머지 Notion DB 및 봇/워크플로우 연결:** `notion/db-schema.md` 기준으로 필요한 후속 DB 연동 및 자동 로그 기록 파이프라인 확장.
