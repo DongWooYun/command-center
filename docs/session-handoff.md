@@ -37,7 +37,11 @@
   - `scripts/step_log.py` 구현: `start`(시작), `end`(종료), `run`(명령 실행 전후로 START와 END 또는 오류를 자동 기록). 저장소 루트에서 `python scripts/step_log.py run --step "기타" -- <명령>` 형태로 실행.
   - `run`에서 명령이 실패하면 `log_error` 인자 이름 불일치(`error_msg` → `error`)로 멈추던 버그 수정. 일부러 실패시킨 명령이 `구분=오류`로 Notion에 기록되는 것 확인(2026-12-28).
   - **주의:** `run`은 실행한 명령 전체를 Notion에 기록하므로, 토큰·키가 들어간 명령에는 사용하지 말 것.
-- **봇 실행·오류 경로 테스트:** 저장소 루트에서 `python -m bot.bot`으로 실행. 오류 경로 테스트는 같은 PowerShell 창에서 `$env:GEMINI_API_KEY = "invalid-test-key"`를 지정한 뒤 실행(`.env` 수정 불필요, 창을 닫으면 해제). 기록 직후 바로 종료하면 백그라운드 기록이 끊길 수 있으니 10초 정도 기다린 뒤 종료.
+- **Step 2-B 5차 완료 (외부 AI 세션 기록, 2026-12-28):**
+  - `bot/external_session.py`: `!외부 AI이름 주제 | 이유` → `START`, `!복귀 결론 | 참조 파일 | 다음 할 일` → `END`. `|` 뒤는 생략 가능하며 `단계`는 `기타`로 기록.
+  - 한 번에 한 세션만 진행. 진행 중인 세션은 `data/external_session.json`(Git 제외)에 저장되어 봇을 재시작해도 유지. Notion 기록에 실패하면 세션 상태를 바꾸지 않음.
+  - Discord에서 `!외부`·`!복귀`를 실행해 Notion에 기록되는 것 확인.
+- **봇 실행·오류 경로 테스트:** `start_bot.bat` 더블클릭 또는 저장소 루트에서 `python -m bot.bot`으로 실행(창을 닫으면 봇도 종료, 동시에 두 개 실행 금지). 오류 경로 테스트는 같은 PowerShell 창에서 `$env:GEMINI_API_KEY = "invalid-test-key"`를 지정한 뒤 실행(`.env` 수정 불필요, 창을 닫으면 해제). 기록 직후 바로 종료하면 백그라운드 기록이 끊길 수 있으니 10초 정도 기다린 뒤 종료.
 - **주의 (환경):** Windows PowerShell 5.1에서 `type` 등으로 한글 UTF-8 파일을 열면 글자가 깨져 보일 수 있음(표시 문제). 파일은 UTF-8로 저장하고, 확인은 `Get-Content <파일> -Encoding UTF8` 사용.
 
 ## 3. 새 AI가 먼저 확인해야 할 핵심 파일
@@ -45,12 +49,13 @@
 2. `docs/roadmap.md` & `docs/session-handoff.md` — 전체 로드맵 체크 상태 및 인계 기준 문서
 3. `docs/architecture.md` & `docs/security.md` — 어댑터/라우터 구조 및 보안·데이터 민감도 등급 규칙
 4. `bot/bot.py`, `bot/llm_router.py`, `bot/adapters/gemini_adapter.py` — 현재 Discord 봇 및 Gemini 연동 구현체 (`bot/bot.py`의 `send_error_log`는 Notion 작업 로그에도 기록)
+   - `bot/external_session.py` — 외부 AI 세션 기록 명령(`!외부` / `!복귀`)
 5. `scripts/work_log.py` — 작업 로그 공용 기록 모듈(`log_start` / `log_end` / `log_error`)
 6. `scripts/step_log.py` — START/END/오류 기록 명령줄 도구(`start` / `end` / `run`)
 7. `scripts/add_work_log_props.py` — Notion `작업 로그` DB 스키마 설정 스크립트 (일회성 테스트 스크립트 `add_test_work_log.py`는 `보관함/scripts/`로 이동됨)
 
 ## 4. 다음 할 일 (1순위부터 순서대로)
-1. **Git 반영 확인:** `bot/adapters/gemini_adapter.py`, `docs/roadmap.md`, `docs/session-handoff.md` 커밋·푸시 후 `main` 동기화 확인.
-2. **M3 마무리 (외부 AI 세션 전환·복귀 기록 및 정제 아카이브):** 일상 업무(A)에서 외부 AI(Claude·Gemini 웹/앱 등) 심화 업무(B)로 넘어가거나 복귀할 때 `scripts/step_log.py`로 `START`/`END`를 남기는 방식, 파일 중심 흐름 추적 + 별도 입력 원시데이터 정제 아카이브(AI 초안 → 사람 확인·확정 반자동 구조) 설계부터 설명 후 구현.
+1. **Git 반영 확인:** `bot/bot.py`, `bot/external_session.py`, `start_bot.bat`, `docs/roadmap.md`, `docs/session-handoff.md` 커밋·푸시 후 `main` 동기화 확인.
+2. **M3 마무리 (정제 아카이브):** 파일 중심 흐름 추적 + 별도 입력 원시데이터 정제 아카이브(AI 초안 → 사람 확인·확정 반자동 구조) 설계부터 설명 후 구현. 업무 데이터는 `docs/security.md` 등급 확정 전까지 외부 모델로 보내지 말 것.
 3. **Step 1.5 잔여 항목 점검:** 봇 토큰 Reset·Gemini 키 재발급, 개인 장비 `!ping` 재확인 여부 확인(현재 작업 환경은 당분간 개인 PC급으로 간주).
 4. **나머지 Notion DB 및 봇/워크플로우 연결:** `notion/db-schema.md` 기준으로 필요한 후속 DB 연동 및 자동 로그 기록 파이프라인 확장.

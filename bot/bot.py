@@ -1,4 +1,4 @@
-"""사령탑1 - Step 2-A: !질문 명령 및 #오류-로그 전송."""
+"""사령탑1 봇: !질문, 외부 AI 세션 기록(!외부/!복귀), #오류-로그 전송."""
 
 import asyncio
 import os
@@ -8,11 +8,15 @@ import discord
 from discord.ext import commands
 from dotenv import load_dotenv
 
+from bot import external_session
 from bot.llm_router import ModelAdapterError, ask_model
 
 try:
-    from scripts.work_log import log_error as notion_log_error
+    from scripts import work_log
+
+    notion_log_error = work_log.log_error
 except Exception as import_exc:  # 기록 모듈 문제로 봇이 죽지 않게 한다
+    work_log = None
     notion_log_error = None
     print(f"[경고] Notion 작업 로그 모듈을 불러오지 못했습니다: {import_exc}")
 
@@ -37,7 +41,7 @@ _background_tasks: set[asyncio.Task] = set()
 
 def _mask_secrets(text: str) -> str:
     """Notion에 남길 문자열에서 비밀 값을 가린다."""
-    for env_name in ("DISCORD_TOKEN", "GEMINI_API_KEY"):
+    for env_name in ("DISCORD_TOKEN", "GEMINI_API_KEY", "NOTION_TOKEN", "NOTION_WORK_LOG_DB_ID"):
         value = os.getenv(env_name)
         if value:
             text = text.replace(value, "***")
@@ -132,6 +136,10 @@ async def ask_question(ctx: commands.Context, *, prompt: str | None = None) -> N
             tb_text = traceback.format_exc()
             await ctx.send("예상치 못한 오류가 발생했습니다. `#오류-로그` 채널을 확인해 주세요.")
             await send_error_log(ctx.guild, "!질문(예상치 못한 예외)", str(exc), tb_text)
+
+
+if work_log is not None:
+    external_session.register(bot, work_log.log_start, work_log.log_end, _mask_secrets)
 
 
 if __name__ == "__main__":
